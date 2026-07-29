@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Encuesta — Cómo priorizás candidatos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --text-default:#303036;
+    --text-light:#636271;
+    --brand-500:#496be3;
+    --brand-700:#2f3fc6;
+    --brand-50:#f1f4fd;
+    --bg-page:#f5f6f8;
+    --neutral-100:#eeeef1;
+    --neutral-200:#dfe0e6;
+    --neutral-300:#cbcdd6;
+    --green-100:#e6fbe9; --green-800:#227831;
+    --yellow-100:#fcf7ce; --yellow-800:#935214;
+    --red-100:#fde3e3; --red-700:#b22323; --red-800:#942020;
+    --sky-100:#ecfafc; --sky-800:#3485a4;
+    --shadow-4dp: -1px 4px 8px 0px rgba(233,233,244,1);
+    --shadow-8dp: -1px 8px 16px 0px rgba(170,170,186,0.45);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg-page); color:var(--text-default);
+    font-family:'Roboto',sans-serif; font-size:16px; line-height:1.4; letter-spacing:0.2px;
+    padding-bottom:100px;
+  }
+  .wrap{max-width:760px; margin:0 auto; padding:32px 16px;}
+  h1{font-size:32px; line-height:1.3; font-weight:600; margin:0 0 8px;}
+  h2{font-size:24px; font-weight:600; margin:0 0 4px;}
+  p.lead{color:var(--text-light); font-size:16px; margin:0 0 24px;}
+  .card{
+    background:#fff; border-radius:16px; box-shadow:var(--shadow-4dp);
+    padding:24px; margin-bottom:24px;
+  }
+  .progress{display:flex; gap:6px; margin-bottom:24px;}
+  .progress-dot{flex:1; height:6px; border-radius:999px; background:var(--neutral-200);}
+  .progress-dot.active{background:var(--brand-500);}
+  .progress-dot.done{background:var(--brand-500); opacity:0.5;}
+  .step-label{font-size:12px; font-weight:600; color:var(--text-light); text-transform:uppercase; letter-spacing:0.4px; margin-bottom:4px;}
+
+  .field label{display:block; font-weight:600; font-size:14px; margin:16px 0 4px;}
+  .field label .req{color:var(--red-700); font-weight:400;}
+  .field input{
+    width:100%; padding:10px 12px; border:1px solid var(--neutral-300); border-radius:8px;
+    font-family:inherit; font-size:16px;
+  }
+  .field:first-child label{margin-top:0;}
+
+  .section-title{font-size:18px; font-weight:600; margin:0 0 4px;}
+  .section-instructions{color:var(--text-light); font-size:14px; margin:0 0 20px;}
+
+  .job-card{
+    background:var(--brand-50); border-radius:16px; padding:20px; margin-bottom:20px;
+  }
+  .job-title{font-size:18px; font-weight:600; margin:0 0 4px;}
+  .job-sub{font-size:13px; color:var(--text-light); margin:0 0 12px;}
+  .job-criteria{list-style:none; margin:0; padding:0;}
+  .job-criteria li{display:flex; align-items:center; gap:8px; font-size:14px; margin-bottom:6px;}
+
+  .candidate{
+    background:var(--bg-page); border-radius:16px; padding:16px; margin-bottom:12px;
+  }
+  .candidate-flex{display:flex; align-items:flex-start; gap:16px;}
+  .rank-badge{
+    flex:0 0 auto; width:32px; height:32px; border-radius:8px;
+    background:var(--brand-500); color:#fff; font-weight:600; font-size:14px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .candidate-body{flex:1;}
+  .candidate-name{font-weight:600; font-size:16px; margin:0 0 4px;}
+  .candidate-blurb{font-size:14px; color:var(--text-light); margin:0 0 12px;}
+  .badge{
+    display:inline-flex; align-items:center; gap:4px; padding:3px 10px;
+    border-radius:999px; font-size:12px; font-weight:600; white-space:nowrap;
+  }
+  .badge-tipo-excluyente{background:var(--red-100); color:var(--red-700);}
+  .badge-tipo-deseable{background:var(--sky-100); color:var(--sky-800);}
+
+  .checklist{
+    background:#fff; border:1px solid var(--neutral-200); border-radius:8px;
+    padding:4px 12px; margin-top:4px;
+  }
+  .check-row{
+    display:flex; align-items:center; gap:10px; padding:9px 0;
+    border-bottom:1px solid var(--neutral-200); font-size:14px;
+  }
+  .check-row:last-child{border-bottom:none;}
+  .check-icon{
+    flex:0 0 auto; width:22px; height:22px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:12px; font-weight:600; color:#fff;
+  }
+  .check-icon.grade-Cumple{background:#28c040;}
+  .check-icon.grade-Parcial{background:#de920c;}
+  .check-icon.grade-Nocumple{background:#d42e2e;}
+  .check-icon.grade-Nose{background:#8d8c9f;}
+  .check-name{flex:1; color:var(--text-default);}
+  .check-name .check-tipo{color:var(--text-light); font-size:12px;}
+  .check-grade{
+    flex:0 0 auto; font-weight:600; font-size:13px; padding:2px 10px; border-radius:999px;
+  }
+  .check-grade.grade-Cumple{background:var(--green-100); color:var(--green-800);}
+  .check-grade.grade-Parcial{background:var(--yellow-100); color:var(--yellow-800);}
+  .check-grade.grade-Nocumple{background:var(--red-100); color:var(--red-800);}
+  .check-grade.grade-Nose{background:var(--neutral-100); color:var(--text-light);}
+  .reorder-controls{flex:0 0 auto; display:flex; flex-direction:column; gap:4px;}
+  .reorder-controls button{
+    width:32px; height:32px; border-radius:8px; border:1px solid var(--neutral-300);
+    background:#fff; cursor:pointer; font-size:16px; color:var(--text-default);
+  }
+  .reorder-controls button:disabled{opacity:0.3; cursor:default;}
+  .reorder-controls button:not(:disabled):hover{background:var(--brand-50); border-color:var(--brand-500);}
+
+  .rating-row{display:flex; align-items:center; gap:16px; margin-top:8px;}
+  .circles{display:flex; gap:4px;}
+  .circle{
+    width:22px; height:22px; border-radius:50%; border:2px solid var(--brand-500);
+    background:#fff; position:relative; overflow:hidden; flex:0 0 auto;
+  }
+  .circle .fill{position:absolute; top:0; left:0; height:100%; background:var(--brand-500);}
+  input[type=range]{flex:1; accent-color:var(--brand-500);}
+  .rating-value{font-weight:600; font-size:14px; min-width:56px; text-align:right;}
+
+  .nav-bar{
+    max-width:760px; margin:0 auto; padding:0 16px 32px;
+    display:flex; justify-content:space-between; align-items:center; gap:12px;
+  }
+  button.primary{
+    background:var(--brand-500); color:#fff; border:none; border-radius:8px;
+    padding:14px 32px; font-size:16px; font-weight:600; font-family:inherit; cursor:pointer;
+  }
+  button.primary:hover{background:var(--brand-700);}
+  button.secondary{
+    background:transparent; color:var(--text-light); border:1px solid var(--neutral-300);
+    border-radius:8px; padding:14px 24px; font-size:16px; font-weight:600; font-family:inherit; cursor:pointer;
+  }
+  button.secondary:hover{border-color:var(--text-light); color:var(--text-default);}
+  button:disabled{opacity:0.4; cursor:default;}
+  #status{max-width:760px; margin:0 auto; padding:0 16px; font-size:14px; color:var(--text-light); text-align:center;}
+  #fallback{display:none; max-width:760px; margin:0 auto; padding:0 16px 32px; text-align:left;}
+  #fallback textarea{width:100%; height:140px; font-family:monospace; font-size:12px; border-radius:8px; border:1px solid var(--neutral-300); padding:8px;}
+
+  .step{display:none;}
+  .step.active{display:block;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="progress" id="progress"></div>
+
+  <!-- STEP 0: HOME -->
+  <div class="step active" data-step="0">
+    <h1>¿Cómo priorizás candidatos?</h1>
+    <p class="lead">
+      En Squid estamos construyendo una funcionalidad de IA que va a ordenar automáticamente a los
+      candidatos de un puesto según qué tan bien cumplen los requisitos que vos definiste. Antes de
+      construirla, necesitamos entender cómo lo harías vos manualmente — para que el criterio de la
+      IA se parezca al de un reclutador real, no al de un algoritmo frío.
+    </p>
+    <p class="lead">
+      Por eso te pedimos 5 minutos para completar 3 ejercicios cortos, con casos de postulantes
+      inventados. No hay respuestas correctas o incorrectas: nos interesa tu criterio.
+    </p>
+    <div class="card">
+      <div class="field">
+        <label for="nombre">Nombre y apellido <span class="req">*</span></label>
+        <input id="nombre" type="text" placeholder="Ej: María Gómez">
+      </div>
+      <div class="field">
+        <label for="puesto">Puesto <span class="req">*</span></label>
+        <input id="puesto" type="text" placeholder="Ej: HR Business Partner">
+      </div>
+      <div class="field">
+        <label for="empresa">Empresa (opcional)</label>
+        <input id="empresa" type="text" placeholder="Ej: Acme S.A.">
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 1: EXPERIMENTO 1 (ejemplo real) -->
+  <div class="step" data-step="1">
+    <div class="step-label">Ejercicio 1 de 3</div>
+    <h2>Ordená a estos 5 postulantes</h2>
+    <p class="section-instructions">Se abrió esta búsqueda y estos 5 candidatos se postularon.
+      Ordenalos de mejor a peor usando las flechas, como si tuvieras que decidir a quién llamar primero.</p>
+
+    <div class="job-card">
+      <div class="job-title">Ejecutivo/a de Ventas (SDR)</div>
+      <div class="job-sub">Buenos Aires · Modalidad híbrida</div>
+      <ul class="job-criteria">
+        <li><span class="badge badge-tipo-excluyente">Excluyente</span> Experiencia mínima de 1 año en ventas B2B o atención al cliente</li>
+        <li><span class="badge badge-tipo-deseable">Deseable</span> Manejo de un CRM (Salesforce, HubSpot, Pipedrive o similar)</li>
+        <li><span class="badge badge-tipo-deseable">Deseable</span> Inglés conversacional (nivel B2 o superior)</li>
+      </ul>
+    </div>
+
+    <div id="exp1-list"></div>
+  </div>
+
+  <!-- STEP 2: EXPERIMENTO 2 (ejemplo real) -->
+  <div class="step" data-step="2">
+    <div class="step-label">Ejercicio 2 de 3</div>
+    <h2>Ordená a estos 6 postulantes</h2>
+    <p class="section-instructions">Se abrió esta búsqueda y estos 6 candidatos se postularon.
+      Ordenalos de mejor a peor usando las flechas.</p>
+
+    <div class="job-card">
+      <div class="job-title">Analista Contable Semi Senior</div>
+      <div class="job-sub">CABA · Presencial</div>
+      <ul class="job-criteria">
+        <li><span class="badge badge-tipo-excluyente">Excluyente</span> Título universitario o terciario en Contador Público o carrera afín, o próximo/a a recibirse</li>
+        <li><span class="badge badge-tipo-deseable">Deseable</span> Manejo avanzado de Excel (tablas dinámicas, BUSCARV)</li>
+        <li><span class="badge badge-tipo-deseable">Deseable</span> Experiencia con SAP u otro ERP</li>
+      </ul>
+    </div>
+
+    <div id="exp2-list"></div>
+  </div>
+
+  <!-- STEP 3: EXPERIMENTO 3 (ejemplo real) -->
+  <div class="step" data-step="3">
+    <div class="step-label">Ejercicio 3 de 3</div>
+    <h2>Calificá a cada postulante</h2>
+    <p class="section-instructions">Se abrió esta búsqueda y estos 5 candidatos se postularon.
+      Calificá a cada uno de forma independiente (no los compares entre sí) de 1 a 5 círculos.
+      Podés usar medios círculos.</p>
+
+    <div class="job-card">
+      <div class="job-title">Desarrollador/a Frontend React Semi Senior</div>
+      <div class="job-sub">Remoto · Huso horario Buenos Aires (GMT-3)</div>
+      <ul class="job-criteria">
+        <li><span class="badge badge-tipo-excluyente">Excluyente</span> Al menos 2 años de experiencia profesional con React</li>
+        <li><span class="badge badge-tipo-excluyente">Excluyente</span> Disponibilidad para trabajar en horario de Buenos Aires (GMT-3), modalidad remota</li>
+        <li><span class="badge badge-tipo-deseable">Deseable</span> Experiencia con TypeScript</li>
+        <li><span class="badge badge-tipo-deseable">Deseable</span> Experiencia escribiendo tests (Jest, Testing Library o similar)</li>
+        <li><span class="badge badge-tipo-deseable">Deseable</span> Inglés técnico (lectura de documentación, code reviews en inglés)</li>
+      </ul>
+    </div>
+
+    <div id="exp3-list"></div>
+  </div>
+
+  <!-- STEP 4: THANK YOU -->
+  <div class="step" data-step="4">
+    <div class="card" style="text-align:center;">
+      <h2>¡Gracias!</h2>
+      <p class="lead" style="margin-bottom:0;">Tus respuestas quedaron registradas.</p>
+    </div>
+  </div>
+
+</div>
+
+<div id="status"></div>
+<div id="fallback">
+  <p class="lead" style="margin-bottom:8px;">No pudimos enviar automáticamente. Copiá este texto y
+    mandalo por mail a quien te compartió la encuesta:</p>
+  <textarea id="fallback-text" readonly></textarea>
+  <button class="primary" id="copy-btn" style="margin-top:8px;">Copiar</button>
+</div>
+
+<div class="nav-bar" id="nav-bar">
+  <button class="secondary" id="back-btn">Atrás</button>
+  <button class="primary" id="next-btn">Comenzar</button>
+</div>
+
+<script>
+// ---------- CONFIG ----------
+// Reemplazar por la URL del Web App de Google Apps Script (ver instrucciones adjuntas).
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwS2H7Oz1oFtF86VDANDc5y_cjrn3zGb-sS4iVDaRRUVAdaI7vkYaI-0aM19tsR8bC0/exec";
+
+const TOTAL_STEPS = 5; // 0..4
+let currentStep = 0;
+
+// ---------- DATA: EXPERIMENTO 1 (ejemplo real) ----------
+const exp1Criteria = [
+  {id:"Experiencia", tipo:"Excluyente"},
+  {id:"CRM", tipo:"Deseable"},
+  {id:"Inglés", tipo:"Deseable"},
+];
+const exp1Candidates = [
+  {id:"Martina Sosa", grades:["Cumple","Cumple","Cumple"],
+    blurb:"3 años de experiencia como Sales Rep en una scale-up de SaaS B2B. Usó HubSpot todos los días para gestionar su pipeline. Vivió 2 años en Dublín — la entrevista telefónica fue completamente en inglés, fluida."},
+  {id:"Julián Ferreyra", grades:["Cumple","Cumple","No cumple"],
+    blurb:"2 años de experiencia en ventas telefónicas de seguros a empresas. Manejó Salesforce en su rol anterior. En el formulario escribió: 'Inglés básico, solo puedo leer un poco'."},
+  {id:"Camila Ruiz", grades:["Cumple","Cumple","No sé"],
+    blurb:"1.5 años como Account Executive Jr en una fintech, atendiendo cuentas corporativas. Usa Pipedrive a diario. El CV no menciona nivel de inglés y dejó esa pregunta del formulario sin responder."},
+  {id:"Nicolás Paz", grades:["Cumple","Cumple","Parcial"],
+    blurb:"1 año de experiencia en ventas B2B para una distribuidora. No usó ninguno de los CRM de mercado, pero trabajó a diario con el sistema interno de gestión de clientes de la empresa (funciona de forma muy similar). En la entrevista telefónica se defendió en inglés, con vocabulario limitado pero entendible."},
+  {id:"Lucas Beltrán", grades:["Cumple","Parcial","Parcial"],
+    blurb:"1 año de experiencia como Sales Rep en una pyme. Nunca usó un CRM formal — llevaba el seguimiento de sus leads en una planilla de Excel bastante prolija. Nivel de inglés similar al candidato anterior: conversación básica, se hace entender."},
+];
+
+// ---------- DATA: EXPERIMENTO 2 (ejemplo real) ----------
+const exp2Criteria = [
+  {id:"Título", tipo:"Excluyente"},
+  {id:"Excel avanzado", tipo:"Deseable"},
+  {id:"SAP / ERP", tipo:"Deseable"},
+];
+const exp2Candidates = [
+  {id:"Sofía Aguirre", grades:["Cumple","Cumple","Parcial"],
+    blurb:"Contadora Pública recibida en la UBA hace 2 años. En la entrevista resolvió sin problema un caso práctico con tablas dinámicas y BUSCARV. Trabajó con un ERP a medida en su empleo anterior — no es SAP, pero tiene una lógica muy similar (altas, conciliaciones)."},
+  {id:"Ezequiel Marín", grades:["Parcial","Cumple","Cumple"],
+    blurb:"Cursando el último año de la Licenciatura en Administración (le faltan 3 finales para recibirse). Maneja Excel avanzado — armó el reporte mensual de su equipo con tablas dinámicas. Usó SAP FI durante 2 años en su puesto actual."},
+  {id:"Valentina Rocha", grades:["No sé","Cumple","Cumple"],
+    blurb:"El CV no menciona título ni estado de la carrera, y dejó esa pregunta del formulario sin responder. Maneja Excel avanzado (lo demostró en la prueba técnica). 3 años de experiencia con SAP en una multinacional."},
+  {id:"Tomás Ledesma", grades:["Parcial","No cumple","No cumple"],
+    blurb:"Cursando 2° año de Contador Público (recién empieza la carrera). En la prueba técnica de Excel solo llegó a fórmulas básicas, no manejó tablas dinámicas. Nunca trabajó con un ERP, solo con planillas manuales."},
+  {id:"Brenda Ibáñez", grades:["No cumple","Cumple","Cumple"],
+    blurb:"No inició ningún estudio terciario ni universitario — viene de un rol administrativo sin ninguna carrera en curso. Maneja Excel avanzado y tiene 4 años de experiencia con SAP, adquirida en su trabajo actual."},
+  {id:"Gonzalo Funes", grades:["Cumple","No cumple","No cumple"],
+    blurb:"Contador Público recibido. En la prueba técnica de Excel tuvo dificultades incluso con fórmulas básicas. Nunca usó un ERP, llevaba todo en registros manuales."},
+];
+
+// ---------- DATA: EXPERIMENTO 3 (ejemplo real) ----------
+const exp3Criteria = [
+  {id:"Experiencia con React", tipo:"Excluyente"},
+  {id:"Disponibilidad horaria", tipo:"Excluyente"},
+  {id:"TypeScript", tipo:"Deseable"},
+  {id:"Testing", tipo:"Deseable"},
+  {id:"Inglés técnico", tipo:"Deseable"},
+];
+const exp3Candidates = [
+  {id:"Rocío Beltrán", grades:["Cumple","Cumple","Cumple","Cumple","Parcial"],
+    blurb:"3 años como Frontend Developer en una fintech, 100% en React. Vive en Rosario, siempre trabajó remoto en horario de Argentina. Usa TypeScript a diario en su proyecto actual. Escribe tests con Jest y Testing Library como parte de su flujo normal. En la entrevista leyó sin problemas un fragmento de documentación en inglés, pero le costó un poco expresarse hablando."},
+  {id:"Federico Cabrera", grades:["Cumple","Cumple","Cumple","Parcial","No cumple"],
+    blurb:"2.5 años de experiencia con React en una agencia digital. Disponible full remoto en horario de Argentina. Maneja TypeScript en su día a día. Escribió algunos tests con Jest en un proyecto anterior, pero no es una práctica que tenga incorporada de forma sistemática. En el formulario puso: 'inglés muy básico, casi no leo documentación técnica en inglés'."},
+  {id:"Agustina Farías", grades:["Cumple","Cumple","Parcial","No cumple","No cumple"],
+    blurb:"2 años de experiencia con React en un e-commerce. Disponible remoto en horario de Argentina. Usó TypeScript solo en un proyecto personal, no de forma profesional. Nunca escribió tests — el equipo donde trabajó no tenía esa práctica. Inglés básico, similar al candidato anterior."},
+  {id:"Bruno Castellano", grades:["No cumple","Cumple","Cumple","Cumple","Cumple"],
+    blurb:"Toda su carrera profesional fue con Angular — nunca trabajó con React en ningún empleo, solo hizo un curso online hace un tiempo. Disponible remoto en horario de Argentina. Maneja TypeScript de forma sólida. Escribe tests con Testing Library de forma consistente. Vivió 1 año en Canadá — inglés técnico fluido, lee y escribe documentación sin problemas."},
+  {id:"Milagros Quiroga", grades:["Cumple","Cumple","No sé","No sé","Cumple"],
+    blurb:"2 años de experiencia con React en una startup. Disponible remoto en horario de Argentina. El CV no menciona TypeScript ni testing, y dejó esas preguntas del formulario sin responder. Hizo un intercambio universitario en Estados Unidos — inglés técnico fluido."},
+];
+
+function gradeClass(g){
+  if(g === "Cumple") return "grade-Cumple";
+  if(g === "Parcial") return "grade-Parcial";
+  if(g === "No cumple") return "grade-Nocumple";
+  return "grade-Nose";
+}
+
+const gradeIcon = {
+  "Cumple": "&#10003;",     // check
+  "Parcial": "&#189;",      // ½
+  "No cumple": "&#10005;",  // x
+  "No sé": "?",
+};
+
+function renderChecklist(criteria, grades){
+  const rows = criteria.map((c,i) => {
+    const cls = gradeClass(grades[i]);
+    return `
+      <div class="check-row">
+        <div class="check-icon ${cls}">${gradeIcon[grades[i]]}</div>
+        <div class="check-name">${c.id} <span class="check-tipo">(${c.tipo})</span></div>
+        <div class="check-grade ${cls}">${grades[i]}</div>
+      </div>
+    `;
+  }).join("");
+  return `<div class="checklist">${rows}</div>`;
+}
+
+// ---------- RANKING (Experimentos 1 y 2) ----------
+function buildRankingList(containerId, criteria, candidates){
+  const container = document.getElementById(containerId);
+  let order = candidates.map((_, i) => i);
+
+  function render(){
+    container.innerHTML = "";
+    order.forEach((candIdx, pos) => {
+      const cand = candidates[candIdx];
+      const row = document.createElement("div");
+      row.className = "candidate";
+      row.innerHTML = `
+        <div class="candidate-flex">
+          <div class="rank-badge">${pos+1}</div>
+          <div class="candidate-body">
+            <div class="candidate-name">${cand.id}</div>
+            ${cand.blurb ? `<div class="candidate-blurb">${cand.blurb}</div>` : ""}
+            ${renderChecklist(criteria, cand.grades)}
+          </div>
+          <div class="reorder-controls">
+            <button data-dir="up" data-pos="${pos}" ${pos===0?"disabled":""}>&uarr;</button>
+            <button data-dir="down" data-pos="${pos}" ${pos===order.length-1?"disabled":""}>&darr;</button>
+          </div>
+        </div>
+      `;
+      container.appendChild(row);
+    });
+    container.querySelectorAll("button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const pos = parseInt(btn.dataset.pos, 10);
+        const dir = btn.dataset.dir;
+        const swapWith = dir === "up" ? pos - 1 : pos + 1;
+        if(swapWith < 0 || swapWith >= order.length) return;
+        [order[pos], order[swapWith]] = [order[swapWith], order[pos]];
+        render();
+      });
+    });
+  }
+  render();
+  return () => order.map(i => candidates[i].id);
+}
+
+const getExp1Order = buildRankingList("exp1-list", exp1Criteria, exp1Candidates);
+const getExp2Order = buildRankingList("exp2-list", exp2Criteria, exp2Candidates);
+
+// ---------- RATING (Experimento 3) ----------
+const exp3Ratings = {};
+function buildRatingList(containerId, criteria, candidates){
+  const container = document.getElementById(containerId);
+  const DEFAULT_RATING = 3;
+  candidates.forEach(cand => {
+    exp3Ratings[cand.id] = DEFAULT_RATING;
+    const row = document.createElement("div");
+    row.className = "candidate";
+    row.innerHTML = `
+      <div class="candidate-body">
+        <div class="candidate-name">${cand.id}</div>
+        ${cand.blurb ? `<div class="candidate-blurb">${cand.blurb}</div>` : ""}
+        ${renderChecklist(criteria, cand.grades)}
+        <div class="rating-row">
+          <div class="circles" id="circles-${cand.id.replace(/\s+/g,'')}"></div>
+          <input type="range" min="1" max="5" step="0.5" value="3"
+                 id="range-${cand.id.replace(/\s+/g,'')}" data-cand="${cand.id}">
+          <div class="rating-value" id="value-${cand.id.replace(/\s+/g,'')}">3 / 5</div>
+        </div>
+      </div>
+    `;
+    container.appendChild(row);
+  });
+
+  candidates.forEach(cand => {
+    const key = cand.id.replace(/\s+/g,'');
+    const range = document.getElementById(`range-${key}`);
+    updateCircles(key, parseFloat(range.value));
+    range.addEventListener("input", () => {
+      const val = parseFloat(range.value);
+      exp3Ratings[cand.id] = val;
+      updateCircles(key, val);
+      document.getElementById(`value-${key}`).textContent = `${val} / 5`;
+    });
+  });
+}
+
+function updateCircles(key, value){
+  const el = document.getElementById(`circles-${key}`);
+  el.innerHTML = "";
+  for(let i = 1; i <= 5; i++){
+    const pct = Math.max(0, Math.min(1, value - (i - 1))) * 100;
+    const circle = document.createElement("div");
+    circle.className = "circle";
+    circle.innerHTML = `<div class="fill" style="width:${pct}%;"></div>`;
+    el.appendChild(circle);
+  }
+}
+
+buildRatingList("exp3-list", exp3Criteria, exp3Candidates);
+
+// ---------- STEPPER ----------
+function renderProgress(){
+  const el = document.getElementById("progress");
+  el.innerHTML = "";
+  for(let i = 0; i < TOTAL_STEPS; i++){
+    const dot = document.createElement("div");
+    dot.className = "progress-dot" + (i === currentStep ? " active" : (i < currentStep ? " done" : ""));
+    el.appendChild(dot);
+  }
+}
+
+function validateStep(step){
+  if(step === 0){
+    const nombre = document.getElementById("nombre").value.trim();
+    const puesto = document.getElementById("puesto").value.trim();
+    if(!nombre || !puesto){
+      document.getElementById("status").textContent = "Completá nombre y puesto para continuar.";
+      return false;
+    }
+  }
+  document.getElementById("status").textContent = "";
+  return true;
+}
+
+function showStep(step){
+  document.querySelectorAll(".step").forEach(s => {
+    s.classList.toggle("active", parseInt(s.dataset.step, 10) === step);
+  });
+  renderProgress();
+
+  const backBtn = document.getElementById("back-btn");
+  const nextBtn = document.getElementById("next-btn");
+  const navBar = document.getElementById("nav-bar");
+
+  backBtn.style.visibility = step === 0 ? "hidden" : "visible";
+
+  if(step === 0){
+    nextBtn.textContent = "Comenzar";
+  } else if(step < TOTAL_STEPS - 2){
+    nextBtn.textContent = "Siguiente";
+  } else if(step === TOTAL_STEPS - 2){
+    nextBtn.textContent = "Enviar respuestas";
+  }
+
+  navBar.style.display = step === TOTAL_STEPS - 1 ? "none" : "flex";
+  window.scrollTo(0, 0);
+}
+
+document.getElementById("back-btn").addEventListener("click", () => {
+  if(currentStep > 0){
+    currentStep -= 1;
+    showStep(currentStep);
+  }
+});
+
+document.getElementById("next-btn").addEventListener("click", async () => {
+  if(!validateStep(currentStep)) return;
+
+  if(currentStep === TOTAL_STEPS - 2){
+    await submitSurvey();
+    return;
+  }
+  currentStep += 1;
+  showStep(currentStep);
+});
+
+async function submitSurvey(){
+  const payload = {
+    nombre: document.getElementById("nombre").value.trim(),
+    puesto: document.getElementById("puesto").value.trim(),
+    empresa: document.getElementById("empresa").value.trim(),
+    timestamp: new Date().toISOString(),
+    experimento_1_orden: getExp1Order(),
+    experimento_2_orden: getExp2Order(),
+    experimento_3_ratings: exp3Ratings,
+  };
+
+  const statusEl = document.getElementById("status");
+  statusEl.textContent = "Enviando...";
+
+  try {
+    if(APPS_SCRIPT_URL.startsWith("REEMPLAZAR")){
+      throw new Error("APPS_SCRIPT_URL no configurada");
+    }
+    // Content-Type debe ser "text/plain" (no "application/json"): con mode "no-cors" el
+    // navegador solo permite headers "simples", y application/json no lo es — el fetch
+    // queda bloqueado en silencio y nunca te enterás porque la respuesta es opaca.
+    // El backend (doPost) igual hace JSON.parse del body sin mirar el header.
+    await fetch(APPS_SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: {"Content-Type": "text/plain;charset=utf-8"},
+      body: JSON.stringify(payload),
+    });
+    statusEl.textContent = "";
+    currentStep = TOTAL_STEPS - 1;
+    showStep(currentStep);
+  } catch (err) {
+    statusEl.textContent = "";
+    document.getElementById("fallback").style.display = "block";
+    document.getElementById("fallback-text").value = JSON.stringify(payload, null, 2);
+  }
+}
+
+document.getElementById("copy-btn").addEventListener("click", () => {
+  const ta = document.getElementById("fallback-text");
+  ta.select();
+  document.execCommand("copy");
+  document.getElementById("copy-btn").textContent = "¡Copiado!";
+});
+
+showStep(0);
+</script>
+</body>
+</html>
